@@ -1,1 +1,1 @@
-![](/images/workflow.png)
+![[images/workflow.png]]
