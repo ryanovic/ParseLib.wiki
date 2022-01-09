@@ -48,7 +48,7 @@ Rex.Char('a').NoneOrMore().FollowedBy('b');
 
 ### Compilation
 
-An individual regular expression can be compiled in a delegate of `int RexEvaluator(string content, int offset, int length)` type. Accepting a text input and boundaries the dynamic method will find and return a length of the longest sub-string has been matched or `-1` if no one was succeed:
+An individual regular expression can be compiled in a delegate of `int RexEvaluator(string content, int offset, int length)` type. Accepting a text input and boundaries the dynamic method will find and return a length of the longest sub-string has been matched or `-1` if none succeed:
 
 ``` C#
 var digit = Rex.Char("0-9");
