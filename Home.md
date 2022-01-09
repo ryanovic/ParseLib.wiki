@@ -80,6 +80,6 @@ Lexical analyzer provides natural support for the code points from the extended 
 
 ### Lookaheads
 
-To support conditional regular expression nodes a lexical state is extended to have a tree-like structure. Each state contains `False` and `True` child state nodes. When both are null means we're dealing with a regular lexical state. But when any or both are set identifies a lookahead initial state case. If so, the lookahead state is processed individually and if a final state is encountered the current position is reset and `True`-state is considered as a new current state. Otherwise `False`-state is chosen.
+To support conditional regular expression nodes a lexical state is extended to have a tree-like structure. Each state contains `False` and `True` child state nodes. When both are null means we're dealing with a regular lexical state. But when any or both are set identifies a lookahead initial state case. If so, the lookahead state is processed individually and if a final state is encountered the current position is reset and `True`-state is considered as a current state. Otherwise `False`-state is chosen.
 
 [[images/lex-lookahead.png]]
