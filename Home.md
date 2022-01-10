@@ -82,3 +82,32 @@ Lexical analyzer provides natural support for the code points from the extended 
 To support conditional regular expression nodes a lexical state is extended to have a tree-like structure. Each state contains `False` and `True` child state nodes. When both are null means we're dealing with a regular lexical state. But when any or both are set identifies a lookahead initial state case. If so, the lookahead state is processed individually and if a final state is encountered the current position is reset and `True`-state is considered as a current state. Otherwise `False`-state is chosen.
 
 [[images/lex-lookahead.png]]
+
+## Grammar
+
+Grammar allows to configure terminals, whitespaces and non-terminals which are used later for parser states generation. There are also several properties specified when the grammar is created:
+
+- **Ignore Case**:
+when specified each char-set in the grammar is extended with to-lower and to-upper variants. Also updates letter Unicode categories accordingly. False by default.
+
+- **Conflict Resolver**: 
+when specified overrides default conflict resolver with a custom one.
+
+### Terminals
+
+Terminals are defined by a name, a regular expression and an incrementally generated token ID(so terminal defined earlier in the grammar has a priority over the later ones). Examples:
+
+``` C#
+grammar.CreateTerminals("+", "-", "(", ")");
+grammar.CreateTerminal("num", Rex.Char("0-9").OneOrMore());
+grammar.CreateTerminal("expr:str", Rex.Char('"').Then(Rex.AnyText).Then('"'), lazy: true);
+```
+
+
+
+### Whitespaces
+
+### Non-Terminals
+
+### Conflicts Resolution
+
