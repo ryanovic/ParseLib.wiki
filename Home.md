@@ -95,7 +95,7 @@ when specified overrides default conflict resolver with a custom one.
 
 ### Terminals
 
-Terminals are defined by a name, a regular expression and an incrementally generated token ID(so terminal defined earlier in the grammar has a priority over the later ones). Examples:
+Terminals are defined by a name, a regular expression and an incrementally generated token ID(so terminal defined earlier in the grammar has a priority over the later ones). The name then can be used to reference the terminal in a production body or in a reducer. Examples:
 
 ``` C#
 grammar.CreateTerminals("+", "-", "(", ")");
@@ -103,9 +103,26 @@ grammar.CreateTerminal("num", Rex.Char("0-9").OneOrMore());
 grammar.CreateTerminal("expr:str", Rex.Char('"').Then(Rex.AnyText).Then('"'), lazy: true);
 ```
 
+- `CreateTermials` defines a list of static terminals where expression for each items is generated from its name. 
 
+- `expr:str`-like construct defines a complex name where the terminal is automatically reduced to the 'expr' non-terminal(should be defined before this line). Equivalent to:
+
+``` C#
+grammar.CreateTerminal("str", Rex.Char('"').Then(Rex.AnyText).Then('"'), lazy: true);
+grammar.AddRule("expr:str", "str");
+```
+- `lazy:true` prevents any transition from an expression final state once it's reached. 
 
 ### Whitespaces
+
+Whitespaces define a special kind of terminal which can appear in any place within a production. It's used as a symbols separator and generally does not affect parser state:
+
+``` C#
+grammar.CreateWhitespace("ws", Rex.Char(' '));
+grammar.CreateWhitespace("lb", Rex.Char('\n'), isLineBreak: true);
+```
+
+`isLineBreak: true` marks a whitespace with a `LineBreak` attribute. Only affects productions which contains `[LB]` or `[NoLB]` special modifiers in the body.
 
 ### Non-Terminals
 
