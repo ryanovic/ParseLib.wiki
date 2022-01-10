@@ -36,6 +36,10 @@ Rex.Except('a');
 Rex.Char('a').Then(Rex.Char('b')).Then(Rex.Char('b'));
 Rex.Text("abb");
 Rex.Or(Rex.Char('a'), Rex.Char('b')).NoneOrMore().Then("abb"); // (a|b)*abb
+
+var a = Rex.Char('a');
+var b = Rex.Char('b');
+a.Or(b).NoneOrMore().Then(a).Then(b).Then(b); // also (a|b)*abb
 ```
 
 - Special kind of a conditional expressions are also available. The idea is to define a sub-expression, which is supposed to be checked at some position in the pattern and an evaluation is transferred to the state which follows only if the sub-expression has succeed(positive lookahead) or failed(negative lookahead). Every time a conditional expression evaluation is completed current text position is reset to the state where it's started:
