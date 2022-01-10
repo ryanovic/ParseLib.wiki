@@ -122,7 +122,7 @@ grammar.CreateWhitespace("ws", Rex.Char(' '));
 grammar.CreateWhitespace("lb", Rex.Char('\n'), isLineBreak: true);
 ```
 
-`isLineBreak: true` tags a whitespace with a `LineBreak` attribute. In that case the whitespace when recognized will deny/allow productions constrained by [NoLB]/[LB] modifiers.
+`isLineBreak: true` tags a whitespace with a `LineBreak` attribute. In that case the whitespace when recognized will deny/allow productions which are constrained by [NoLB]/[LB] modifiers.
 
 ### Non-Terminals
 
