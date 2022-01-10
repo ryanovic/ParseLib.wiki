@@ -91,7 +91,7 @@ Grammar allows to configure terminals, whitespaces and non-terminals which are u
 when specified each char-set in the grammar is extended with to-lower and to-upper variants. Also updates letter Unicode categories accordingly. False by default.
 
 - **Conflict Resolver**: 
-when specified overrides default conflict resolver with a custom one.
+when specified overrides the default conflict resolver with a custom one.
 
 ### Terminals
 
@@ -103,7 +103,7 @@ grammar.CreateTerminal("num", Rex.Char("0-9").OneOrMore());
 grammar.CreateTerminal("expr:str", Rex.Char('"').Then(Rex.AnyText).Then('"'), lazy: true);
 ```
 
-- `CreateTermials` defines a list of static terminals where expression for each items is generated from its name. 
+- `CreateTermials` defines a list of static terminals where expression for each item is generated from its name. 
 
 - `expr:str`-like construct defines a complex name where the terminal is automatically reduced to the 'expr' non-terminal(should be defined before this line). Equivalent to:
 
@@ -115,7 +115,7 @@ grammar.AddRule("expr:str", "str");
 
 ### Whitespaces
 
-Whitespaces define a special kind of terminals which can appear at any position within a production between other symbols and generally does not affect a parser state:
+Whitespaces define a special kind of terminals which can appear at any position within a production between other symbols:
 
 ``` C#
 grammar.CreateWhitespace("ws", Rex.Char(' '));
@@ -126,5 +126,55 @@ grammar.CreateWhitespace("lb", Rex.Char('\n'), isLineBreak: true);
 
 ### Non-Terminals
 
-### Conflicts Resolution
+Non-terminals represent compound type of symbols. A non-terminal is defined by a name and a list of reduction rules (productions). Use `CreateNonTerminals` method to declare a list of non-terminals for the grammar:
+
+``` C#
+grammar.CreateNonTerminals("S", "L", "R");
+```
+
+### Productions
+
+Productions describe how a sequences of symbols should be reduced to an owner non-terminal. A rule's name should be unique within a grammar where a name's prefix(separated by ':' character) defines a name of the parent non-terminal. If there is only one rule defined for a non-terminal, then ':' can be skipped and the production name will be equal to its parent name. Note, the rule is just added to an owner rules collection, no auxiliary symbols are created in this case.
+
+``` C#
+grammar.AddRule("S:0", "L = R");
+grammar.AddRule("S:1", "R");
+grammar.AddRule("L:0", "id");
+grammar.AddRule("L:1", "* R");
+grammar.AddRule("R", "L");
+```
+There are two more special symbols are allowed in a production body: `[LB]` and `[NoLB]`:
+
+``` C#
+grammar.AddRule("S:0", "A [NoLB] B");
+grammar.AddRule("A:0", "a [LB]");
+grammar.AddRule("A:1", "[LB]");
+```
+
+- `[LB]` requires at least one whitespace marked as `LineBreak` is encountered before a production can continue.
+- In opposite `[NoLB]` modifier cancels a production execution in a case a 'LineBreak' is recognized at the position. 
+
+There are several more options available to configure:
+
+- `ReduceOn` and `ShiftOn` defines a default conflict resolver behavior:
+
+``` C#
+grammar.AddRule("expr:add", "expr + expr")
+    .ReduceOn("+", "-")
+    .ShiftOn("*", "/");
+```
+
+The code above forces the grammar to choose `Reduce` action when the `expr + expr` state is reached and either `+` or `-` terminal is encountered as a lookahead. In opposite, if `*` or `/` lookaheads appeared next - `Shift` action is preferred. Note, the same result can be achieved with a custom conflict resolver.
+
+- `OverridesLookaheads` restricts a lookahead-set allowed for a production. Consider the example: 
+
+``` C#
+grammar.AddRule("stmnt:expr", "expr ;");
+grammar.AddRule("stmnt:expr_auto", "expr")
+    .OverrideLookaheads("}", Symbol.EndOfSource, Symbol.LineBreak);
+```
+
+Here we have a declaration for an ECMA-like automatic semicolon insertion rule where `stmnt:expr_auto` is allowed to reduce only when `}` or `end-of-source` lookaheads are encountered next. The third ([LB]) symbol indicates that if a `line-break` appeared then any grammar-valid lookahead will be accepted.
+
+### Custom Conflict Resolver
 
