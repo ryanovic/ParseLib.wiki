@@ -115,14 +115,14 @@ grammar.AddRule("expr:str", "str");
 
 ### Whitespaces
 
-Whitespaces define a special kind of terminal which can appear in any place within a production. It's used as a symbols separator and generally does not affect parser state:
+Whitespaces define a special kind of terminals which can appear at any position within a production between other symbols and generally does not affect a parser state:
 
 ``` C#
 grammar.CreateWhitespace("ws", Rex.Char(' '));
 grammar.CreateWhitespace("lb", Rex.Char('\n'), isLineBreak: true);
 ```
 
-`isLineBreak: true` marks a whitespace with a `LineBreak` attribute. Only affects productions which contains `[LB]` or `[NoLB]` special modifiers in the body.
+`isLineBreak: true` tags a whitespace with a `LineBreak` attribute. In that case the whitespace when recognized will deny/allow productions constrained by [NoLB]/[LB] modifiers.
 
 ### Non-Terminals
 
