@@ -202,12 +202,20 @@ ParserItem[] ResolveCoreConflicts(Symbol symbol, ParserItem[] core);
 
 Doesn't really represent a conflict but rather a convenient way to modify parser's state core items when required. It's executed every time new state is created from the core. Consider the following case:
 
-[[images/core-conflict.png]]
+``` C#
+grammar.AddRule("expr:obj", "{ obj_init }");
+grammar.AddRule("stmnt:expr", "expr ;");
+grammar.AddRule("stmnt:block", "{ stmnt_list }");
+```
+
+[[images/core-conflict_v2.png]]
+
+And let's say we would like to exclude `expr:obj` production from the core where `stmnt:block` is also available. The following code does the job:
 
 ``` C#
 public override ParserItem[] ResolveCoreConflicts(Symbol symbol, ParserItem[] core)
 {
-    if (symbol.Name == "{")
+    if (symbol.Name == "{" && core.Length == 2)
     {
         return core[0].Production.Name == "stmnt:block"
             ? new ParserItem[] { core[0] }
@@ -217,4 +225,4 @@ public override ParserItem[] ResolveCoreConflicts(Symbol symbol, ParserItem[] co
     return base.ResolveCoreConflicts(symbol, core);
 }
 ```
- So, 
+And hence we have the `stmnt:block` production prevailed over the `expr:obj`.
