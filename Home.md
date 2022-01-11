@@ -188,7 +188,7 @@ A conflict resolver should implement the following interface:
 ParserAction ResolveShiftConflict(Symbol symbol, Production production)
 ```
 
-Handles `shift-reduce` conflict. Method accepts a production which is ready for reduce and symbol representing a lookahead followed. Returns the action has to be selected by a parser.
+Handles `shift-reduce` conflict. Method accepts a production which is ready for reduce and a symbol representing a lookahead followed. Returns the action has to be selected by a parser.
 
 ``` C# 
 Production ResolveReduceConflict(Symbol symbol, Production first, Production second)
@@ -200,7 +200,7 @@ Handles `reduce-reduce` conflict. For two productions specified and a lookahead 
 ParserItem[] ResolveCoreConflicts(Symbol symbol, ParserItem[] core);
 ```
 
-Doesn't really represent a conflict but rather a convenient way to modify parser's state core items when required. It's executed every time new state is created from the core. Consider the following case:
+Doesn't really represent a conflict but rather a convenient way to modify parser's state core items when required. It's executed every time a new state is created from the core. Consider the following case:
 
 ``` C#
 grammar.AddRule("expr:obj", "{ obj_init }");
@@ -225,4 +225,42 @@ public override ParserItem[] ResolveCoreConflicts(Symbol symbol, ParserItem[] co
     return base.ResolveCoreConflicts(symbol, core);
 }
 ```
-And hence we have the `stmnt:block` production prevailed over the `expr:obj`.
+
+Hence, the `stmnt:block` production prevails over the `expr:obj`.
+
+## Runtime
+
+A user defined parser is responsible to handle tokens recognized during a text processing and build an output of appropriate type. The parser should be inherited from one of the base type provided by the library. Base type defines an abstract interface which is implemented during a compilation phase. Tokens and productions handlers must be marked with corresponding attributes are covered later in this section.  
+
+### String Parser
+
+Inherits the `StringParser` class from the library. Base class must be initialized with a `string` which content will be used as a source. 
+
+### Text Parser
+
+Inherits the `TextParser` class from the library. Base class must be initialized with a `TextReader` instance and represents default implementation for a sequential parser when the source is read in chunks. Supports asynchronous processing.
+
+### Reducers
+
+There are three type of reducers available:
+
+``` C#
+[CompleteToken("num")]
+protected int CompleteNumber() => Int32.Parse(GetLexeme());
+```
+A token handler is defined by a symbol name and called each time a terminal is recognized. Must be parameter-less and relies on the `StartPosition` and `CurrentPosition` parser's properties(both `StringParser` and `TextParser` implement `GetLexeme()` method for simplicity). May return a value which will be then placed on an evaluation stack. If handler has the `void` response type or there is no handler defined for the terminal at all(keywords, brackets, etc...) - the stack remains intact.
+
+``` C#
+[Reduce("expr:add")]
+protected int Add(int x, int y) => x + y;
+```
+
+A production handler is defined by a production name and executed when a reduce grammar action is performed(after appropriate lookahead is reached). The method parameters are resolved from the stack and are removed after. Method may return value which will be placed on the top of the stack. Note, there is no compile-time validation for parameters count and types accordance among the reducers, so you should design it carefully. Mismatch will lead to a runtime exception.
+
+``` C#
+[Handle("<tag attrs />")]
+[Handle("<script attrs />")]
+[Handle("<script attrs > %script% </script >")]
+protected void AppendElement()
+```
+A prefix handler is defined by a sequence of symbols are formed on the top of the stack and called immediately after the last symbol is pushed. Similar to a production handler it may read parameters from the stack, but the stack itself is not altered. Thus no return value is allowed. There is an important restriction - symbols should represent some valid production prefix. So, for example, you can handle `expr`, `expr + ` or `expr + expr` prefixes, but not `expr + expr *` one. The [LB] and [NoLB] symbols are also not taken into account when the prefixes are being compared. 
