@@ -160,7 +160,7 @@ grammar.AddRule("A:1", "[LB]");
 
 There are several more options available to configure:
 
-- `ReduceOn` and `ShiftOn` defines a default conflict resolver behavior:
+- `ReduceOn` and `ShiftOn` define a default conflict resolver behavior:
 
 ``` C#
 grammar.AddRule("expr:add", "expr + expr")
@@ -180,5 +180,41 @@ grammar.AddRule("stmnt:expr_auto", "expr")
 
 Here we have a declaration for an ECMA-like automatic semicolon insertion rule where `stmnt:expr_auto` is allowed to reduce only when `}` or `end-of-source` lookaheads are encountered next. The third ([LB]) symbol indicates that if a `line-break` appeared then any grammar-valid lookahead will be accepted.
 
-### Custom Conflict Resolver
+### Conflict Resolver
 
+A conflict resolver should implement the following interface:
+
+``` C# 
+ParserAction ResolveShiftConflict(Symbol symbol, Production production)
+```
+
+Handles `shift-reduce` conflict. Method accepts a production which is ready for reduce and symbol representing a lookahead followed. Returns the action has to be selected by a parser.
+
+``` C# 
+Production ResolveReduceConflict(Symbol symbol, Production first, Production second)
+```
+
+Handles `reduce-reduce` conflict. For two productions specified and a lookahead symbol resolver need to decide the correct one to reduce.
+
+``` C#
+ParserItem[] ResolveCoreConflicts(Symbol symbol, ParserItem[] core);
+```
+
+Doesn't really represent a conflict but rather a convenient way to modify parser's state core items when required. It's executed every time new state is created from the core. Consider the following case:
+
+[[images/core-conflict.png]]
+
+``` C#
+public override ParserItem[] ResolveCoreConflicts(Symbol symbol, ParserItem[] core)
+{
+    if (symbol.Name == "{")
+    {
+        return core[0].Production.Name == "stmnt:block"
+            ? new ParserItem[] { core[0] }
+            : new ParserItem[] { core[1] };
+    }
+
+    return base.ResolveCoreConflicts(symbol, core);
+}
+```
+ So, 
