@@ -234,11 +234,13 @@ A user defined parser is responsible to handle tokens recognized during a text p
 
 ### String Parser
 
-Inherits the `StringParser` class from the library. Base class must be initialized with a `string` which content will be used as a source. 
+A custom string parser should inherit the `StringParser` class from the library. The base class must be initialized with a `string` which content will be used as source. 
 
 ### Text Parser
 
-Inherits the `TextParser` class from the library. Base class must be initialized with a `TextReader` instance and represents default implementation for a sequential parser when the source is read in chunks. Supports asynchronous processing.
+A custom text parser should inherit the `TextParser` class from the library. The base class must be initialized with a `TextReader` instance and represents default implementation for a sequential parser that reads the source in chunks. Also supports asynchronous processing of the source.
+
+[[images/seq-parser.png]]
 
 ### Reducers
 
